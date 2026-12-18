@@ -1,4 +1,4 @@
-# Bad-Blood[light-wars-standalone.html](https://github.com/user-attachments/files/36567466/light-wars-standalone.html)
+[light-wars-standalone.html](https://github.com/user-attachments/files/36567579/light-wars-standalone.html)
 <!DOCTYPE html>
 <html lang="en">
 <head>
