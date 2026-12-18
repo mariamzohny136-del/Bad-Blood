@@ -1,10 +1,9 @@
-BAD BLOOD.html](https://github.com/user-attachments/files/36567621/light-wars-online.html)
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Light Wars Web: Laser Tag</title>
+<title>Light Wars Web: BAD BLOOD</title>
 <meta name="claude:search" content="A mobile browser laser tag game inspired by AR shooter apps. It uses your phone camera as the background and your phone's motion sensors to aim. Turn around to find hostile drones, tap Fire to shoot them before their red lock ring closes. Looks like a bright cyan sunburst with a navy blaster. Works in Safari without an app install.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>
