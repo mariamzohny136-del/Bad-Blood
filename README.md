@@ -1,4 +1,5 @@
-[light-wars-standalone.html](https://github.com/user-attachments/files/36567579/light-wars-standalone.html)
+BAD BLOOD.html](https://github.com/user-attachments/files/36567621/light-wars-online.html)
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,6 +39,8 @@ p{margin:6px 0;max-width:320px;font-size:16px;line-height:1.35;font-weight:700}
 #chips{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 14px;pointer-events:none}
 #chips button{pointer-events:auto;border:0;border-radius:14px;padding:8px 12px;font:inherit;font-size:14px;color:var(--ink)}
 #room{font-size:13px;opacity:.85}
+#inv{margin-top:10px;border:0;border-radius:14px;background:var(--cy);color:var(--ink);font:inherit;font-size:16px;padding:10px 20px}
+#link{font-size:12px;opacity:.8;word-break:break-all;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -61,6 +64,8 @@ p{margin:6px 0;max-width:320px;font-size:16px;line-height:1.35;font-weight:700}
   <input id="nick" maxlength="12" placeholder="Your name" autocomplete="off">
   <button id="go">Start game</button>
   <p id="room"></p>
+  <button id="inv">Invite friends</button>
+  <p id="link"></p>
   <p id="note"></p>
 </div>
 <div class="ov off" id="end">
@@ -68,6 +73,58 @@ p{margin:6px 0;max-width:320px;font-size:16px;line-height:1.35;font-weight:700}
   <p id="es"></p>
   <button id="again">Play again</button>
 </div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* Private rooms by link. The code in the link (#r=xxxxxx) is the room: only people who get the link join. */
+(function(){
+var code=(location.hash.match(/r=([a-z0-9]{4,12})/)||[])[1]||Math.random().toString(36).slice(2,8);
+try{history.replaceState(null,'','#r='+code)}catch(e){location.hash='r='+code}
+var HID='lightwars-'+code,peer=null,isHost=false,myId=null,hostConn=null,conns={},states={},handlers=[],ready=null,tmo=0,bt=0;
+var lk=document.getElementById('link'),inv=document.getElementById('inv');
+lk.textContent=location.href;
+inv.onclick=async function(){var u=location.href;try{if(navigator.share){await navigator.share({title:'Light Wars',text:'Join my laser tag match',url:u});return}}catch(e){}try{await navigator.clipboard.writeText(u);inv.textContent='Link copied'}catch(e){inv.textContent='Copy the link below'}};
+function list(){return Object.keys(states).map(function(id){return{peer:id,by:null,isMe:id===myId,sameTab:id===myId,kind:'viewer',guest:false,presence:states[id],updatedAt:Date.now()}})}
+function notify(){if(tmo)return;tmo=setTimeout(function(){tmo=0;var p=list();handlers.forEach(function(h){try{h({peers:p,joined:[],left:[],updated:[]})}catch(e){}})},40)}
+function bcast(){if(bt)return;bt=setTimeout(function(){bt=0;var m={t:'s',s:states};Object.keys(conns).forEach(function(k){try{if(conns[k].open)conns[k].send(m)}catch(e){}})},80)}
+function merge(id,patch){var o=Object.assign({},states[id]||{});for(var k in patch){if(patch[k]===null)delete o[k];else o[k]=patch[k]}states[id]=o}
+var api={
+  presence:function(patch){merge(myId,patch);if(isHost)bcast();else if(hostConn&&hostConn.open){try{hostConn.send({t:'p',d:patch})}catch(e){}}notify();return Promise.resolve()},
+  onPeers:function(h){handlers.push(h);notify();return function(){handlers=handlers.filter(function(x){return x!==h})}},
+  on:function(){return function(){}},emit:function(){return Promise.resolve()},peers:list,connected:function(){return true}
+};
+function hostSetup(){
+  isHost=true;myId=HID;states[myId]={};
+  peer.on('connection',function(c){
+    c.on('open',function(){conns[c.peer]=c;states[c.peer]={}});
+    c.on('data',function(m){if(m&&m.t==='p'&&m.d&&typeof m.d==='object'){merge(c.peer,m.d);bcast();notify()}});
+    c.on('close',function(){delete conns[c.peer];delete states[c.peer];bcast();notify()});
+    c.on('error',function(){});
+  });
+  ready(api);
+}
+function clientSetup(){
+  hostConn=peer.connect(HID);
+  hostConn.on('open',function(){ready(api)});
+  hostConn.on('data',function(m){if(m&&m.t==='s'&&m.s){var own=states[myId];states=m.s;if(own)states[myId]=own;notify()}});
+  hostConn.on('close',function(){var own=states[myId];states={};states[myId]=own;notify()});
+  hostConn.on('error',function(){});
+}
+function start(){
+  if(typeof Peer==='undefined'){ready(null);return}
+  peer=new Peer(HID);
+  peer.on('open',hostSetup);
+  peer.on('error',function(e){
+    if(e&&e.type==='unavailable-id'){
+      try{peer.destroy()}catch(x){}
+      peer=new Peer();
+      peer.on('open',function(id){myId=id;states[myId]={};clientSetup()});
+      peer.on('error',function(){});
+    }
+  });
+}
+window.claude={use:function(n){return n!=='room'?Promise.resolve(null):new Promise(function(res){ready=res;setTimeout(function(){res(null)},9000);start()})}};
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d'),vid=$('v');
